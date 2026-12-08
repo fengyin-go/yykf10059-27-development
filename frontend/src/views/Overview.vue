@@ -88,6 +88,8 @@ function getModulePath(name: string): string {
     '振动检测': '/vibration', '润滑记录': '/lubrication', '清洁记录': '/clean', '备件核对': '/spare',
     '工具借还': '/tool', '随手笔记': '/note', '离线草稿': '/draft', '日志复核': '/review',
     '巡检日报': '/report', '班次交接': '/handover', '告警推送': '/alert', '巡检汇总': '/bundle',
+    '历史装配记录': '/assembly', '复测凭据': '/retestcred', '复测台账': '/retest',
+    '待查单': '/investigation', '现场证据': '/evidence',
   }
   return map[name] || '/'
 }

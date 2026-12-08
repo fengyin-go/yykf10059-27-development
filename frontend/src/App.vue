@@ -9,6 +9,9 @@
         <RouterLink to="/dashboard" class="nav-item nav-highlight">
           巡检看板
         </RouterLink>
+        <RouterLink to="/retest" class="nav-item">
+          复测核验（手机入口）
+        </RouterLink>
         <RouterLink v-for="item in navModules" :key="item.path" :to="item.path" class="nav-item">
           {{ item.label }}
         </RouterLink>

@@ -89,6 +89,9 @@ desktop.ini
 *.pid
 *.seed
 
+# 复测场景测试打包产物（源文件 scripts-test/*.ts 保留）
+scripts-test/out.mjs
+
 # BEGIN LOCAL BUILD EXCLUSIONS
 **/.git/**
 **/.hg/**

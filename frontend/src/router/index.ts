@@ -4,6 +4,7 @@ import Overview from '@/views/Overview.vue'
 import WorkbenchView from '@/views/WorkbenchView.vue'
 import PatrolDashboard from '@/views/PatrolDashboard.vue'
 import OfflineSyncView from '@/views/OfflineSyncView.vue'
+import RetestView from '@/views/RetestView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -11,6 +12,7 @@ const router = createRouter({
     { path: '/', name: 'overview', component: Overview },
     { path: '/dashboard', name: 'dashboard', component: PatrolDashboard },
     { path: '/sync', name: 'sync', component: OfflineSyncView },
+    { path: '/retest', name: 'retest', component: RetestView },
     { path: '/:moduleKey', name: 'module', component: WorkbenchView, props: true },
   ],
 })

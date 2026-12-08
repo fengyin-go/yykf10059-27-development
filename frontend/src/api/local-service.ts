@@ -61,6 +61,20 @@ export async function runAction(key: string, id: number, action: string): Promis
     }
   }
 
+  // 旧测点告警不能在通用工作台直接确认结案：必须在复测核验中满足归属核定与设备一致条件
+  if (key === 'alert' && action === '确认告警') {
+    const targetRow = rows[index]
+    const note = String(targetRow['附注'] ?? '')
+    const hasOldPoint = Boolean(String(targetRow['旧测点号'] ?? '').trim()) || note.includes('旧测点号=')
+    if (hasOldPoint && targetRow.status !== '已确认') {
+      const { getAlertDetail } = await import('@/api/retest-service')
+      const detail = await getAlertDetail(id)
+      if (detail && !detail.closeable) {
+        return { ok: false, message: `旧测点告警不能直接确认结案：${detail.closeReason}。请走「复测核验」扫码核实` }
+      }
+    }
+  }
+
   const lastStatus = meta.statuses[meta.statuses.length - 1]
   const updated: EntryRow = {
     ...rows[index],
@@ -107,6 +121,23 @@ export function runActionSync(key: string, id: number, action: string): ActionRe
   const rows = all[key] ?? []
   const index = rows.findIndex(r => Number(r.id) === id)
   if (index < 0) return { ok: false, message: `没有找到编号为 ${id} 的${meta.entity}` }
+
+  // 旧测点告警的同步路径同样不允许绕过复测直接结案
+  if (key === 'alert' && action === '确认告警') {
+    const targetRow = rows[index]
+    const note = String(targetRow['附注'] ?? '')
+    const hasOldPoint = Boolean(String(targetRow['旧测点号'] ?? '').trim()) || note.includes('旧测点号=')
+    if (hasOldPoint && targetRow.status !== '已确认') {
+      const alertNo = String(targetRow['登记编号'] ?? '')
+      const retestRows = all['retest'] ?? []
+      const mine = retestRows.filter(r => String(r['原告警编号'] ?? '') === alertNo)
+      const hasConflict = mine.some(r => String(r['核定归属'] ?? '').includes('归属冲突'))
+      const hasConfirmed = mine.some(r => r.status === '已核定')
+      if (mine.length === 0 || hasConflict || !hasConfirmed) {
+        return { ok: false, message: '旧测点告警需在「复测核验」中完成归属核定且设备一致后才能结案' }
+      }
+    }
+  }
 
   const lastStatus = meta.statuses[meta.statuses.length - 1]
   const updated: EntryRow = {
